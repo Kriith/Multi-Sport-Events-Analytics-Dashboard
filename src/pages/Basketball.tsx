@@ -17,7 +17,8 @@ export default function Basketball() {
   const fixturesState = useAsync(basketballService.getUpcomingFixtures, []);
   const standingsState = useAsync(basketballService.getStandings, []);
 
-  const table = standingsState.data ?? [];
+  const table = standingsState.data?.rows ?? [];
+  const isFallback = standingsState.data?.isFallback ?? false;
   const leader = [...table].sort((a, b) => Number(b.intWin) - Number(a.intWin))[0];
   const totalGames = table.reduce((sum, r) => sum + Number(r.intPlayed), 0);
 
@@ -46,8 +47,14 @@ export default function Basketball() {
 
       <section className="mb-16">
         <SectionHeader eyebrow="Table" title="Standings" accentHex={meta.hex} />
+        {isFallback && !standingsState.loading && table.length > 0 && (
+          <p className="text-ink-faint text-xs mb-4 -mt-2">
+            TheSportsDB doesn't serve a full NBA table on its free tier, so this is built from the most
+            recently completed games instead of the full season.
+          </p>
+        )}
         <StandingsTable
-          rows={standingsState.data}
+          rows={table}
           loading={standingsState.loading}
           error={standingsState.error}
           onRetry={standingsState.reload}

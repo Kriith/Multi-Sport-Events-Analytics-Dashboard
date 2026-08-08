@@ -86,6 +86,34 @@ npm run build
 npm run preview
 ```
 
+## Deploying to GitHub Pages
+
+This repo is preconfigured to deploy at `https://kriith.github.io/Multi-Sport-Events-Analytics-Dashboard/`:
+
+- `vite.config.ts` sets `base: '/Multi-Sport-Events-Analytics-Dashboard/'` so every built
+  asset URL resolves under that subpath instead of the domain root.
+- The router uses `createHashRouter` (URLs look like `/#/football`) instead of a plain
+  browser router, because GitHub Pages is a static file host with no server-side rewrite
+  rule — a direct load of `/football` would 404 before React Router ever saw it. Hash
+  routing keeps all navigation client-side and needs zero server config.
+- `.github/workflows/deploy.yml` builds the app and publishes `dist/` to GitHub Pages on
+  every push to `main`.
+
+**One-time setup**, after pushing this repo to `kriith/Multi-Sport-Events-Analytics-Dashboard`:
+
+1. In the repo, go to **Settings → Pages**.
+2. Under **Build and deployment → Source**, choose **GitHub Actions**.
+3. Push to `main` (or run the workflow manually from the **Actions** tab). The site
+   publishes at `https://kriith.github.io/Multi-Sport-Events-Analytics-Dashboard/`.
+
+**If the repo is ever renamed**, update `base` in `vite.config.ts` (and `homepage` in
+`package.json`) to match the new repo name — GitHub Pages project sites are always
+served from `https://<user>.github.io/<repo-name>/`.
+
+**Deploying somewhere else?** Root-domain hosts (Vercel, Netlify, a custom domain) don't
+need a subpath, so set `base: '/'` in `vite.config.ts`, and you can switch back to
+`createBrowserRouter` in `src/router.tsx` for clean URLs without the `#`.
+
 ## Extending
 
 - **Add a sport:** add a `SportKey`, an entry in `utils/sportMeta.ts`, a service file, a

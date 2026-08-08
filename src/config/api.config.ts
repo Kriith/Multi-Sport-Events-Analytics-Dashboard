@@ -23,9 +23,20 @@ export const LEAGUE_IDS = {
   athletics: '5282', // Wanda Diamond League
 } as const;
 
+// English football runs an Aug–May season labelled "YYYY-YYYY+1". Deriving
+// it from the current date means this doesn't need a manual edit every
+// pre-season — it just rolls over on its own.
+function currentFootballSeason(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  // New season kicks off in August; before that, we're still in the
+  // previous season (e.g. April 2027 is still part of 2026-2027).
+  const startYear = now.getMonth() >= 7 /* Aug (0-indexed) */ ? year : year - 1;
+  return `${startYear}-${startYear + 1}`;
+}
+
 export const CURRENT_SEASON = {
-  football: '2025-2026',
-  basketball: '2025-2026',
+  football: currentFootballSeason(),
 } as const;
 
 export const F1_SEASON = 'current';

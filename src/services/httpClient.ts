@@ -23,7 +23,19 @@ export async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> 
     if (!res.ok) {
       throw new ApiError(`Request failed with status ${res.status}`, res.status);
     }
-    return (await res.json()) as T;
+    const text = await res.text();
+    if (!text.trim()) {
+      // Some TheSportsDB endpoints (e.g. lookuptable.php for non-featured
+      // leagues) return an empty body instead of `{"table": null}` on the
+      // free tier. Treat that the same as "no data" rather than letting
+      // JSON.parse blow up with an opaque parsing error.
+      throw new ApiError('This data isn\u2019t available from the free tier of the API right now.');
+    }
+    try {
+      return JSON.parse(text) as T;
+    } catch {
+      throw new ApiError('Received an unexpected response from the sports API.');
+    }
   } catch (err) {
     if (err instanceof ApiError) throw err;
     if (err instanceof DOMException && err.name === 'AbortError') {

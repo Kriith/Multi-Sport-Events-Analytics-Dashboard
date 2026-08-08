@@ -17,7 +17,8 @@ export default function Football() {
   const fixturesState = useAsync(footballService.getUpcomingFixtures, []);
   const standingsState = useAsync(footballService.getStandings, []);
 
-  const table = standingsState.data ?? [];
+  const table = standingsState.data?.rows ?? [];
+  const isFallback = standingsState.data?.isFallback ?? false;
   const leader = table[0];
   const avgPts = averagePointsPerGame(table);
 
@@ -51,8 +52,14 @@ export default function Football() {
 
       <section className="mb-16">
         <SectionHeader eyebrow="Table" title="Standings" accentHex={meta.hex} />
+        {isFallback && !standingsState.loading && table.length > 0 && (
+          <p className="text-ink-faint text-xs mb-4 -mt-2">
+            The full-season table isn't published yet, so this is built from the most recently completed
+            fixtures instead.
+          </p>
+        )}
         <StandingsTable
-          rows={standingsState.data}
+          rows={table}
           loading={standingsState.loading}
           error={standingsState.error}
           onRetry={standingsState.reload}

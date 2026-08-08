@@ -4,6 +4,7 @@ import type { NormalizedFixture } from '../types/common';
 import type { TsdbEvent, TsdbEventsResponse, TsdbTableResponse, TsdbTableRow } from '../types/football';
 import { normalizeTsdbEvent } from '../utils/normalize';
 import { sortByDateAsc } from '../utils/date';
+import { buildStandingsFromResults } from '../utils/standingsFallback';
 
 const LEAGUE_ID = LEAGUE_IDS.football;
 
@@ -22,9 +23,26 @@ export async function getRecentResults(): Promise<TsdbEvent[]> {
   return data.events ?? [];
 }
 
-export async function getStandings(): Promise<TsdbTableRow[]> {
-  const data = await fetchJson<TsdbTableResponse>(
-    `${SPORTSDB_BASE}/lookuptable.php?l=${LEAGUE_ID}&s=${CURRENT_SEASON.football}`
-  );
-  return (data.table ?? []).sort((a, b) => Number(a.intRank) - Number(b.intRank));
+export interface StandingsResult {
+  rows: TsdbTableRow[];
+  /** True when the full-season table wasn't available (e.g. very early in
+   *  a new season) and this was reconstructed from recent results instead. */
+  isFallback: boolean;
+}
+
+export async function getStandings(): Promise<StandingsResult> {
+  try {
+    const data = await fetchJson<TsdbTableResponse>(
+      `${SPORTSDB_BASE}/lookuptable.php?l=${LEAGUE_ID}&s=${CURRENT_SEASON.football}`
+    );
+    const rows = data.table ?? [];
+    if (rows.length > 0) {
+      return { rows: rows.sort((a, b) => Number(a.intRank) - Number(b.intRank)), isFallback: false };
+    }
+  } catch {
+    // fall through to the results-derived table below
+  }
+
+  const results = await getRecentResults();
+  return { rows: buildStandingsFromResults(results), isFallback: true };
 }
