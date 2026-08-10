@@ -54,7 +54,7 @@ export default function Navbar() {
             Stream
           </a>
           <a
-            href="https://www.espn.com"
+            href="https://www.fmhy.net"
             target="_blank"
             rel="noopener noreferrer"
             className="sm:hidden inline-flex items-center justify-center h-9 w-9 rounded-md border border-base-hairline text-ink-dim hover:text-ink hover:border-ink-faint transition-colors"
