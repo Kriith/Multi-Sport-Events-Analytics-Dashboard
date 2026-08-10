@@ -17,6 +17,11 @@ export async function getSeasonSchedule(): Promise<ErgastRace[]> {
   return data.MRData.RaceTable.Races;
 }
 
+export async function getRace(season: string, round: string): Promise<ErgastRace | null> {
+  const data = await fetchJson<ErgastRaceTable>(`${F1_BASE}/${season}/${round}.json`);
+  return data.MRData.RaceTable.Races[0] ?? null;
+}
+
 export async function getUpcomingRaces(): Promise<NormalizedFixture[]> {
   const races = await getSeasonSchedule();
   const now = Date.now();

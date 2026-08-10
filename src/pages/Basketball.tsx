@@ -4,21 +4,26 @@ import PageContainer from '../components/layout/PageContainer';
 import SportPageHeader from '../components/layout/SportPageHeader';
 import SectionHeader from '../components/common/SectionHeader';
 import FixtureList from '../components/fixtures/FixtureList';
-import StandingsTable from '../components/standings/StandingsTable';
 import StatCard from '../components/common/StatCard';
 import BarChartCard from '../components/analytics/BarChartCard';
 import PieChartCard from '../components/analytics/PieChartCard';
-import { SPORTS } from '../utils/sportMeta';
+import Loader from '../components/common/Loader';
+import ErrorState from '../components/common/ErrorState';
+import EmptyState from '../components/common/EmptyState';
+import { SPORTS, accentText } from '../utils/sportMeta';
+import { useTheme } from '../context/ThemeContext';
 import { leagueOutcomeSplit, topByGoalsFor, topByWins } from '../utils/analytics';
 
 const meta = SPORTS.basketball;
 
 export default function Basketball() {
-  const fixturesState = useAsync(basketballService.getUpcomingFixtures, []);
-  const standingsState = useAsync(basketballService.getStandings, []);
+  const { theme } = useTheme();
+  const color = accentText(meta, theme);
 
-  const table = standingsState.data?.rows ?? [];
-  const isFallback = standingsState.data?.isFallback ?? false;
+  const fixturesState = useAsync(basketballService.getUpcomingFixtures, []);
+  const formState = useAsync(basketballService.getRecentForm, []);
+
+  const table = formState.data ?? [];
   const leader = [...table].sort((a, b) => Number(b.intWin) - Number(a.intWin))[0];
   const totalGames = table.reduce((sum, r) => sum + Number(r.intPlayed), 0);
 
@@ -26,57 +31,53 @@ export default function Basketball() {
     <PageContainer>
       <SportPageHeader meta={meta} />
 
+      <p className="text-ink-dim max-w-lg -mt-6 mb-10 text-sm">
+        TheSportsDB doesn't serve a full NBA standings table on its free tier, so this page
+        skips the league table and focuses on fixtures and form from recent results instead.
+      </p>
+
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-14">
-        <StatCard label="Pace-setter" value={leader ? leader.strTeam : '—'} hint={leader ? `${leader.intWin}-${leader.intLoss}` : undefined} accentHex={meta.hex} />
-        <StatCard label="Teams" value={String(table.length || 30)} hint="NBA" accentHex={meta.hex} />
-        <StatCard label="Games played" value={String(totalGames || '—')} hint="League-wide" accentHex={meta.hex} />
-        <StatCard label="Next fixtures" value={String(fixturesState.data?.length ?? '—')} hint="Scheduled" accentHex={meta.hex} />
+        <StatCard
+          label="Best recent form"
+          value={leader ? leader.strTeam : '—'}
+          hint={leader ? `${leader.intWin}-${leader.intLoss} in tracked games` : undefined}
+          accentHex={color}
+          to={leader ? `/team/basketball/${leader.idTeam}` : undefined}
+        />
+        <StatCard label="Teams tracked" value={String(table.length || '—')} hint="From recent results" accentHex={color} />
+        <StatCard label="Games tracked" value={String(totalGames || '—')} accentHex={color} />
+        <StatCard label="Next fixtures" value={String(fixturesState.data?.length ?? '—')} hint="Scheduled" accentHex={color} />
       </div>
 
       <section className="mb-16">
-        <SectionHeader eyebrow="Gameday" title="Upcoming fixtures" accentHex={meta.hex} />
+        <SectionHeader eyebrow="Gameday" title="Upcoming fixtures" accentHex={color} />
         <FixtureList
           fixtures={fixturesState.data}
           loading={fixturesState.loading}
           error={fixturesState.error}
           onRetry={fixturesState.reload}
-          accentHex={meta.hex}
+          accentHex={color}
           limit={6}
         />
       </section>
 
-      <section className="mb-16">
-        <SectionHeader eyebrow="Table" title="Standings" accentHex={meta.hex} />
-        {isFallback && !standingsState.loading && table.length > 0 && (
-          <p className="text-ink-faint text-xs mb-4 -mt-2">
-            TheSportsDB doesn't serve a full NBA table on its free tier, so this is built from the most
-            recently completed games instead of the full season.
-          </p>
-        )}
-        <StandingsTable
-          rows={table}
-          loading={standingsState.loading}
-          error={standingsState.error}
-          onRetry={standingsState.reload}
-          accentHex={meta.hex}
-          playedColumnLabel="GP"
-        />
-      </section>
-
       <section>
-        <SectionHeader eyebrow="Season data" title="Analytics" accentHex={meta.hex} />
-        {table.length > 0 ? (
+        <SectionHeader eyebrow="Recent results" title="Form guide" accentHex={color} />
+        {formState.loading && <Loader label="Fetching recent results" accent={color} />}
+        {formState.error && <ErrorState message={formState.error} onRetry={formState.reload} />}
+        {!formState.loading && !formState.error && table.length === 0 && (
+          <EmptyState message="No recent results are available from the free tier right now." />
+        )}
+        {!formState.loading && !formState.error && table.length > 0 && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <BarChartCard title="Wins — top 8" data={topByWins(table, 8)} accentHex={meta.hex} />
-            <BarChartCard title="Points for — top 6" data={topByGoalsFor(table, 6)} accentHex={meta.hex} layout="horizontal" />
+            <BarChartCard title="Wins — top 8" data={topByWins(table, 8)} accentHex={color} />
+            <BarChartCard title="Points for — top 6" data={topByGoalsFor(table, 6)} accentHex={color} layout="horizontal" />
             <PieChartCard
-              title="League-wide results"
-              subtitle="Across all teams this season"
-              data={leagueOutcomeSplit(table, { win: meta.hex, draw: '#8B95A5', loss: '#3A4250' })}
+              title="Results breakdown"
+              subtitle="Across tracked recent games"
+              data={leagueOutcomeSplit(table, { win: color, draw: '#8B95A5', loss: '#3A4250' })}
             />
           </div>
-        ) : (
-          !standingsState.loading && <p className="text-ink-dim text-sm">Analytics will appear once standings are available.</p>
         )}
       </section>
     </PageContainer>

@@ -31,7 +31,7 @@ function ChartTooltip({ active, payload, valueSuffix }: any) {
 export default function BarChartCard({ title, subtitle, data, accentHex, valueSuffix = '', layout = 'vertical' }: BarChartCardProps) {
   const isHorizontal = layout === 'vertical'; // recharts calls bar-orientation 'vertical' when bars go up
   return (
-    <ChartPanel title={title} subtitle={subtitle}>
+    <ChartPanel title={title} subtitle={subtitle} data={data}>
       <ResponsiveContainer width="100%" height={260}>
         <BarChart
           data={data}

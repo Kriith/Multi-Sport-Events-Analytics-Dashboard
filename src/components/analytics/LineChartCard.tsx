@@ -25,7 +25,7 @@ function ChartTooltip({ active, payload }: any) {
 
 export default function LineChartCard({ title, subtitle, data, accentHex }: LineChartCardProps) {
   return (
-    <ChartPanel title={title} subtitle={subtitle}>
+    <ChartPanel title={title} subtitle={subtitle} data={data}>
       <ResponsiveContainer width="100%" height={260}>
         <LineChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
           <CartesianGrid stroke="#262D37" strokeDasharray="3 3" vertical={false} />

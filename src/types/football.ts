@@ -4,9 +4,12 @@ export interface TsdbEvent {
   idEvent: string;
   strEvent: string;
   strLeague: string;
+  idLeague?: string;
   strSeason?: string;
   strHomeTeam: string;
   strAwayTeam: string;
+  idHomeTeam?: string;
+  idAwayTeam?: string;
   strHomeTeamBadge?: string;
   strAwayTeamBadge?: string;
   intHomeScore: string | null;
@@ -20,6 +23,22 @@ export interface TsdbEvent {
 
 export interface TsdbEventsResponse {
   events: TsdbEvent[] | null;
+}
+
+export interface TsdbTeam {
+  idTeam: string;
+  strTeam: string;
+  strBadge?: string;
+  strStadium?: string;
+  strStadiumThumb?: string;
+  strCountry?: string;
+  intFormedYear?: string;
+  strLeague?: string;
+  strWebsite?: string;
+}
+
+export interface TsdbTeamsResponse {
+  teams: TsdbTeam[] | null;
 }
 
 export interface TsdbTableRow {

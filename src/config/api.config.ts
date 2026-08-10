@@ -16,12 +16,34 @@ export const SPORTSDB_BASE = `https://www.thesportsdb.com/api/v1/json/${SPORTSDB
 // Ergast API. No key required, ~200 unauthenticated requests/hour.
 export const F1_BASE = 'https://api.jolpi.ca/ergast/f1';
 
-// TheSportsDB league IDs for the competitions each sport page follows.
+// TheSportsDB league IDs. Football/basketball/athletics all live on TheSportsDB;
+// football additionally covers five domestic leagues plus continental cup football.
 export const LEAGUE_IDS = {
-  football: '4328', // English Premier League
   basketball: '4387', // NBA
   athletics: '5282', // Wanda Diamond League
 } as const;
+
+export interface FootballLeagueConfig {
+  slug: string;
+  id: string;
+  name: string;
+  shortName: string;
+  country: string;
+  isCup?: boolean;
+}
+
+export const FOOTBALL_LEAGUES: FootballLeagueConfig[] = [
+  { slug: 'epl', id: '4328', name: 'Premier League', shortName: 'EPL', country: 'England' },
+  { slug: 'la-liga', id: '4335', name: 'La Liga', shortName: 'La Liga', country: 'Spain' },
+  { slug: 'bundesliga', id: '4331', name: 'Bundesliga', shortName: 'Bundesliga', country: 'Germany' },
+  { slug: 'serie-a', id: '4332', name: 'Serie A', shortName: 'Serie A', country: 'Italy' },
+  { slug: 'ligue-1', id: '4334', name: 'Ligue 1', shortName: 'Ligue 1', country: 'France' },
+  { slug: 'champions-league', id: '4480', name: 'UEFA Champions League', shortName: 'UCL', country: 'Europe', isCup: true },
+];
+
+export function findFootballLeague(slug: string): FootballLeagueConfig | undefined {
+  return FOOTBALL_LEAGUES.find((l) => l.slug === slug);
+}
 
 // English football runs an Aug–May season labelled "YYYY-YYYY+1". Deriving
 // it from the current date means this doesn't need a manual edit every

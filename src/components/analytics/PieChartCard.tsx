@@ -26,7 +26,7 @@ function ChartTooltip({ active, payload }: any) {
 
 export default function PieChartCard({ title, subtitle, data }: PieChartCardProps) {
   return (
-    <ChartPanel title={title} subtitle={subtitle}>
+    <ChartPanel title={title} subtitle={subtitle} data={data}>
       <div className="flex items-center gap-4">
         <ResponsiveContainer width="55%" height={220}>
           <PieChart>

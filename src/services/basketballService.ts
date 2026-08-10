@@ -1,7 +1,7 @@
 import { LEAGUE_IDS, SPORTSDB_BASE } from '../config/api.config';
 import { fetchJson } from './httpClient';
 import type { NormalizedFixture } from '../types/common';
-import type { TsdbEvent, TsdbEventsResponse, TsdbTableResponse, TsdbTableRow } from '../types/football';
+import type { TsdbEvent, TsdbEventsResponse, TsdbTableRow } from '../types/football';
 import { normalizeTsdbEvent } from '../utils/normalize';
 import { sortByDateAsc } from '../utils/date';
 import { buildStandingsFromResults } from '../utils/standingsFallback';
@@ -23,28 +23,20 @@ export async function getRecentResults(): Promise<TsdbEvent[]> {
   return data.events ?? [];
 }
 
-export interface StandingsResult {
-  rows: TsdbTableRow[];
-  /** True when TheSportsDB's own table wasn't available and this was
-   *  reconstructed from recent results instead — callers should say so. */
-  isFallback: boolean;
-}
-
-export async function getStandings(): Promise<StandingsResult> {
-  // TheSportsDB's `strSeason` param on lookuptable.php is documented as
-  // "limited to featured soccer leagues ONLY" — pass league id alone so
-  // it can serve whatever current-season table it has for the NBA.
-  try {
-    const data = await fetchJson<TsdbTableResponse>(`${SPORTSDB_BASE}/lookuptable.php?l=${LEAGUE_ID}`);
-    const rows = data.table ?? [];
-    if (rows.length > 0) {
-      return { rows: rows.sort((a, b) => Number(a.intRank) - Number(b.intRank)), isFallback: false };
-    }
-  } catch {
-    // fall through to the results-derived table below
-  }
-
+/**
+ * TheSportsDB's `lookuptable.php` is documented as serving `strSeason`-scoped
+ * tables for "featured soccer leagues ONLY" — in practice it also returns an
+ * empty body for the NBA with no season param. Rather than show a broken
+ * table (or silently guess), the NBA page skips a standings table entirely
+ * and only uses this win/loss breakdown, built from recent results, to
+ * power the analytics charts.
+ */
+export async function getRecentForm(): Promise<TsdbTableRow[]> {
   const results = await getRecentResults();
-  return { rows: buildStandingsFromResults(results), isFallback: true };
+  return buildStandingsFromResults(results);
 }
 
+export async function getEvent(eventId: string): Promise<TsdbEvent | null> {
+  const data = await fetchJson<TsdbEventsResponse>(`${SPORTSDB_BASE}/lookupevent.php?id=${eventId}`);
+  return data.events?.[0] ?? null;
+}

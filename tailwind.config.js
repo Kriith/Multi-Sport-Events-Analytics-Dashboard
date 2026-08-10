@@ -5,15 +5,15 @@ export default {
     extend: {
       colors: {
         base: {
-          DEFAULT: '#0A0D11',
-          raised: '#12161C',
-          panel: '#171C23',
-          hairline: '#262D37',
+          DEFAULT: 'rgb(var(--c-base) / <alpha-value>)',
+          raised: 'rgb(var(--c-base-raised) / <alpha-value>)',
+          panel: 'rgb(var(--c-base-panel) / <alpha-value>)',
+          hairline: 'rgb(var(--c-hairline) / <alpha-value>)',
         },
         ink: {
-          DEFAULT: '#F1F4F7',
-          dim: '#8B95A5',
-          faint: '#5A6472',
+          DEFAULT: 'rgb(var(--c-ink) / <alpha-value>)',
+          dim: 'rgb(var(--c-ink-dim) / <alpha-value>)',
+          faint: 'rgb(var(--c-ink-faint) / <alpha-value>)',
         },
         sport: {
           athletics: '#FF4B3E',
@@ -29,20 +29,6 @@ export default {
       },
       letterSpacing: {
         widest2: '.22em',
-      },
-      keyframes: {
-        ticker: {
-          '0%': { transform: 'translateX(0)' },
-          '100%': { transform: 'translateX(-50%)' },
-        },
-        pulseDot: {
-          '0%, 100%': { opacity: 1 },
-          '50%': { opacity: 0.25 },
-        },
-      },
-      animation: {
-        ticker: 'ticker 38s linear infinite',
-        pulseDot: 'pulseDot 1.6s ease-in-out infinite',
       },
     },
   },

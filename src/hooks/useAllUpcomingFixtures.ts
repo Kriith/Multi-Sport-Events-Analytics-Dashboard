@@ -5,10 +5,11 @@ import * as athletics from '../services/athleticsService';
 import * as f1 from '../services/f1Service';
 import type { NormalizedFixture } from '../types/common';
 import { sortByDateAsc } from '../utils/date';
+import { FOOTBALL_LEAGUES } from '../config/api.config';
 
 async function loadAll(): Promise<NormalizedFixture[]> {
   const results = await Promise.allSettled([
-    football.getUpcomingFixtures(),
+    ...FOOTBALL_LEAGUES.map((l) => football.getUpcomingFixtures(l.id)),
     basketball.getUpcomingFixtures(),
     athletics.getUpcomingMeets(),
     f1.getUpcomingRaces(),

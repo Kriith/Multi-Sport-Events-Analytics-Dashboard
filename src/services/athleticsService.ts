@@ -21,3 +21,8 @@ export async function getPastMeets(): Promise<TsdbEvent[]> {
   );
   return data.events ?? [];
 }
+
+export async function getEvent(eventId: string): Promise<TsdbEvent | null> {
+  const data = await fetchJson<TsdbEventsResponse>(`${SPORTSDB_BASE}/lookupevent.php?id=${eventId}`);
+  return data.events?.[0] ?? null;
+}

@@ -6,7 +6,8 @@ export interface SportMeta {
   label: string;
   shortLabel: string;
   accent: string; // tailwind color token, e.g. 'sport-football'
-  hex: string; // raw hex, for inline SVG/chart fills
+  hex: string; // raw hex, for inline SVG/chart fills on dark backgrounds
+  hexOnLight: string; // darker variant with enough contrast to use as text on a light background
   path: string;
   tagline: string;
 }

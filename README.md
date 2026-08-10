@@ -1,81 +1,31 @@
-# Trackline — Multi-Sport Analytics Dashboard
+# 🏁 Trackline
 
-A UI-focused, single-page dashboard covering **athletics, basketball, Formula 1 and
-football**: upcoming fixtures, standings and analytics for each. There is no backend —
-every page calls public REST APIs directly from the browser.
+A multi-sport analytics dashboard for **athletics, basketball, Formula 1, and football**
+(Premier League, La Liga, Bundesliga, Serie A, Ligue 1, and the Champions League).
 
-## Stack
+Fixtures, standings, and analytics — all fetched live from public REST APIs, straight
+from the browser. No backend.
 
-- **React 19 + TypeScript**, built with **Vite**
-- **React Router** for client-side routing (`/`, `/football`, `/basketball`, `/f1`, `/athletics`)
-- **Recharts** for the analytics charts
-- **Tailwind CSS** for styling, driven by a small custom design-token set (see `tailwind.config.js`)
-- No backend, no server-side API keys — everything runs client-side against free, public REST APIs
+**[Live demo →](https://kriith.github.io/Multi-Sport-Events-Analytics-Dashboard/)**
 
-## Data sources
+![Stack](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![Stack](https://img.shields.io/badge/TypeScript-blue?logo=typescript&logoColor=white)
+![Stack](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Stack](https://img.shields.io/badge/TailwindCSS-3-06B6D4?logo=tailwindcss&logoColor=white)
 
-| Sport | Provider | Base URL | Notes |
-|---|---|---|---|
-| Football (Premier League) | [TheSportsDB](https://www.thesportsdb.com/) | `thesportsdb.com/api/v1/json/{key}` | Free public test key `123` by default |
-| Basketball (NBA) | TheSportsDB | same | Uses win/loss instead of a points table (NBA has no points system) |
-| Athletics (Wanda Diamond League) | TheSportsDB | same | Meet-based; no traditional standings table, so analytics are calendar/venue based |
-| Formula 1 | [Jolpica-F1](https://github.com/jolpica/jolpica-f1) | `api.jolpi.ca/ergast/f1` | Open-source, Ergast-compatible successor to the retired Ergast API |
+## Features
 
-TheSportsDB's free key (`123`) is shared and rate-limited. If you have a premium key,
-drop it into `.env` (see `.env.example`) as `VITE_SPORTSDB_KEY` — no code changes needed.
+- 🏟️ Upcoming fixtures across every sport, plus a live-style ticker on the homepage
+- 🏆 Full league standings for all six football competitions, the NBA form guide, and F1 driver/constructor championships
+- 📊 Season analytics — points, goals, wins, results breakdowns — powered by Recharts
+- 🔗 Everything is clickable: fixtures and teams link through to their own detail pages
+- 🌗 Light & dark mode
+- ♿ Built with WCAG 2.2 in mind: keyboard navigation, skip link, screen-reader chart summaries, reduced-motion support
 
-## Architecture
-
-```
-src/
-├── config/api.config.ts       # base URLs, league IDs, season strings — the one place
-│                               # to edit when a season rolls over or a provider changes
-├── types/                     # TypeScript shapes for both raw API payloads and the
-│                               # app's own normalized models
-├── services/                  # one file per sport (+ httpClient.ts), each a thin
-│                               # wrapper around fetch() that returns typed data
-├── utils/
-│   ├── normalize.ts           # provider-specific shapes -> NormalizedFixture
-│   ├── analytics.ts           # derives chart-ready datasets from standings/results
-│   ├── date.ts                # date formatting helpers
-│   └── sportMeta.ts           # per-sport labels, colors, routes
-├── hooks/
-│   ├── useAsync.ts            # generic load/error/data hook used by every page
-│   └── useAllUpcomingFixtures.ts  # aggregates all four sports for the homepage
-├── components/
-│   ├── layout/                 # Navbar, Footer, PageContainer, SportPageHeader
-│   ├── common/                 # Loader, ErrorState, EmptyState, SectionHeader, StatCard
-│   ├── fixtures/                # FixtureCard, FixtureList, Ticker
-│   ├── standings/                # StandingsTable (team sports), F1StandingsTable
-│   └── analytics/                # BarChartCard, LineChartCard, PieChartCard, ChartPanel
-├── pages/
-│   ├── Home.tsx                 # ticker + cross-sport upcoming fixtures + sport preview cards
-│   ├── Football.tsx / Basketball.tsx / Athletics.tsx / F1.tsx
-│   └── NotFound.tsx
-├── router.tsx                   # route table
-└── App.tsx                      # shell: navbar + <Outlet /> + footer
-```
-
-**Why this shape:** every sport page follows the same three-part contract — fixtures,
-standings, analytics — so `services/`, `utils/analytics.ts` and the `components/`
-folders are organized by *that* contract rather than duplicated per sport. Swapping a
-data provider only touches its one `services/*Service.ts` file, because pages consume
-the normalized types (`NormalizedFixture`, chart-ready `BarDatum`/`PieDatum`), not raw
-API responses.
-
-## Design
-
-Dark "broadcast scoreboard" theme: near-black base, hairline borders, a condensed
-display face (Bebas Neue) for headlines/scores, Inter for body copy, and JetBrains Mono
-for data/labels. Each sport gets a distinct accent color (coral red / amber / violet /
-green) that runs through nav pills, card accent bars, stat cards and charts, so you can
-tell which sport you're looking at at a glance even scrolling fast.
-
-## Getting started
+## Quick start
 
 ```bash
 npm install
-cp .env.example .env   # optional — only needed for a premium TheSportsDB key
 npm run dev
 ```
 
@@ -86,40 +36,45 @@ npm run build
 npm run preview
 ```
 
-## Deploying to GitHub Pages
+## Data sources
 
-This repo is preconfigured to deploy at `https://kriith.github.io/Multi-Sport-Events-Analytics-Dashboard/`:
+| Sport | Source |
+|---|---|
+| Football, Basketball, Athletics | [TheSportsDB](https://www.thesportsdb.com/) (free public API) |
+| Formula 1 | [Jolpica-F1](https://github.com/jolpica/jolpica-f1) (Ergast-compatible) |
 
-- `vite.config.ts` sets `base: '/Multi-Sport-Events-Analytics-Dashboard/'` so every built
-  asset URL resolves under that subpath instead of the domain root.
-- The router uses `createHashRouter` (URLs look like `/#/football`) instead of a plain
-  browser router, because GitHub Pages is a static file host with no server-side rewrite
-  rule — a direct load of `/football` would 404 before React Router ever saw it. Hash
-  routing keeps all navigation client-side and needs zero server config.
-- `.github/workflows/deploy.yml` builds the app and publishes `dist/` to GitHub Pages on
-  every push to `main`.
+## Tech stack
 
-**One-time setup**, after pushing this repo to `kriith/Multi-Sport-Events-Analytics-Dashboard`:
+React 19 · TypeScript · Vite · React Router · Recharts · Tailwind CSS
 
-1. In the repo, go to **Settings → Pages**.
-2. Under **Build and deployment → Source**, choose **GitHub Actions**.
-3. Push to `main` (or run the workflow manually from the **Actions** tab). The site
-   publishes at `https://kriith.github.io/Multi-Sport-Events-Analytics-Dashboard/`.
+## Deployment
 
-**If the repo is ever renamed**, update `base` in `vite.config.ts` (and `homepage` in
-`package.json`) to match the new repo name — GitHub Pages project sites are always
-served from `https://<user>.github.io/<repo-name>/`.
+Deploys automatically to GitHub Pages via `.github/workflows/deploy.yml` on every
+push to `main`/`master`. To set it up on your own fork:
 
-**Deploying somewhere else?** Root-domain hosts (Vercel, Netlify, a custom domain) don't
-need a subpath, so set `base: '/'` in `vite.config.ts`, and you can switch back to
-`createBrowserRouter` in `src/router.tsx` for clean URLs without the `#`.
+1. **Settings → Pages → Source** → choose **GitHub Actions**
+2. Push to `main` — the workflow builds and publishes the site
+3. Update `base` in `vite.config.ts` (and `homepage` in `package.json`) if your repo
+   name differs from `Multi-Sport-Events-Analytics-Dashboard`
 
-## Extending
+Site blank after deploying? Check the **Actions** tab for a failed run first — that's
+almost always the real error.
 
-- **Add a sport:** add a `SportKey`, an entry in `utils/sportMeta.ts`, a service file, a
-  page, and a route in `router.tsx`.
-- **Swap a provider:** edit `config/api.config.ts` and the relevant `services/*.ts` file;
-  as long as it still returns `NormalizedFixture[]` / the expected table shape, nothing
-  else needs to change.
-- **Rate limits / CORS:** both providers are free and public. If you hit rate limits,
-  get a premium TheSportsDB key, or add simple client-side caching in `httpClient.ts`.
+## Project structure
+
+```
+src/
+├── config/        API base URLs, league IDs
+├── types/         TypeScript models
+├── services/      One file per sport — all REST calls live here
+├── utils/         Normalization, analytics, formatting helpers
+├── hooks/         Shared data-fetching hooks
+├── context/       Theme (light/dark) provider
+├── components/    layout · common · fixtures · standings · analytics
+├── pages/         One file per route
+└── router.tsx     Route table (lazy-loaded per page)
+```
+
+---
+
+Built with Claude.

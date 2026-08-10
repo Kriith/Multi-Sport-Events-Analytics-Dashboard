@@ -35,11 +35,11 @@ export default function F1StandingsTable(props: F1StandingsTableProps) {
       <table className="w-full text-sm min-w-[480px]">
         <thead>
           <tr className="border-b border-base-hairline text-ink-faint font-mono text-[11px] uppercase tracking-widest2">
-            <th className="text-left py-3 pl-4 pr-2 w-10">#</th>
-            <th className="text-left py-3 pr-2">{props.kind === 'driver' ? 'Driver' : 'Constructor'}</th>
-            {props.kind === 'driver' && <th className="text-left py-3 pr-2 hidden sm:table-cell">Team</th>}
-            <th className="text-center py-3 px-2">Wins</th>
-            <th className="text-center py-3 pl-2 pr-4">Pts</th>
+            <th scope="col" className="text-left py-3 pl-4 pr-2 w-10">#</th>
+            <th scope="col" className="text-left py-3 pr-2">{props.kind === 'driver' ? 'Driver' : 'Constructor'}</th>
+            {props.kind === 'driver' && <th scope="col" className="text-left py-3 pr-2 hidden sm:table-cell">Team</th>}
+            <th scope="col" className="text-center py-3 px-2">Wins</th>
+            <th scope="col" className="text-center py-3 pl-2 pr-4">Pts</th>
           </tr>
         </thead>
         <tbody>
